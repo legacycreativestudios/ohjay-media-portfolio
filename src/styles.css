@@ -63,7 +63,7 @@
 
 :root {
   --radius: 0.75rem;
-  --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
   --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
   --background: oklch(0.14 0.018 340);
@@ -180,9 +180,12 @@
   h1,
   h2,
   h3,
-  h4 {
+  h4,
+  .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    font-weight: 400;
+    letter-spacing: -0.015em;
   }
+
 }
 

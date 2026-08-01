@@ -63,7 +63,7 @@
 
 :root {
   --radius: 0.75rem;
-  --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Serif", ui-serif, Georgia, serif;
   --font-body: "Manrope", ui-sans-serif, system-ui, sans-serif;
 
   --background: oklch(0.14 0.018 340);

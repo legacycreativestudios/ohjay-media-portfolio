@@ -1,8 +1,11 @@
+import { useState, useEffect, useRef, useCallback } from "react";
+import useEmblaCarousel from "embla-carousel-react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, Camera, Mic, Sparkles, Instagram, Mail, Youtube } from "lucide-react";
+import { ArrowUpRight, Camera, Mic, Sparkles, Instagram, Mail, Youtube, ChevronLeft, ChevronRight, Play } from "lucide-react";
 
-import heroPortrait from "@/assets/hero-portrait.jpg";
+import heroBg from "@/assets/hero-bg.jpg";
 import { VideoCard, type VideoItem } from "@/components/site/VideoCard";
+import { ReelsModal } from "@/components/site/ReelsModal";
 import { Marquee } from "@/components/site/Marquee";
 
 export const Route = createFileRoute("/")({
@@ -25,12 +28,48 @@ export const Route = createFileRoute("/")({
 });
 
 const work: VideoItem[] = [
-  { title: "Neon Nights Campaign", category: "Brand Film", year: "2026" },
-  { title: "Lagos Fashion Week", category: "Event Coverage", year: "2025" },
-  { title: "The Ohjay Show — Ep. 12", category: "Presenting", year: "2025" },
-  { title: "Bloom Skincare", category: "Product Commercial", year: "2025" },
-  { title: "Sound Sessions Live", category: "Music Video", year: "2024" },
-  { title: "Founders Series", category: "Documentary", year: "2024" },
+  {
+    title: "Neon Nights Campaign",
+    category: "Brand Film",
+    year: "2026",
+    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+    poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    title: "Lagos Fashion Week",
+    category: "Event Coverage",
+    year: "2025",
+    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+    poster: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    title: "The Ohjay Show — Ep. 12",
+    category: "Presenting",
+    year: "2025",
+    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+    poster: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    title: "Bloom Skincare",
+    category: "Product Commercial",
+    year: "2025",
+    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+    poster: "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    title: "Sound Sessions Live",
+    category: "Music Video",
+    year: "2024",
+    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+    poster: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    title: "Founders Series",
+    category: "Documentary",
+    year: "2024",
+    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4",
+    poster: "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?auto=format&fit=crop&w=600&q=80"
+  },
 ];
 
 const services = [
@@ -52,10 +91,48 @@ const services = [
 ];
 
 function Index() {
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [activeReelIndex, setActiveReelIndex] = useState<number | null>(null);
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    align: "start",
+    loop: false,
+    dragFree: true,
+  });
+
+  const scroll = useCallback(
+    (direction: "left" | "right") => {
+      if (!emblaApi) return;
+      if (direction === "left") {
+        emblaApi.scrollPrev();
+      } else {
+        emblaApi.scrollNext();
+      }
+    },
+    [emblaApi],
+  );
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 20) {
+        setIsScrolled(true);
+      } else {
+        setIsScrolled(false);
+      }
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   return (
     <div className="min-h-screen overflow-x-hidden">
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-background/70 backdrop-blur-xl">
-        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+          isScrolled
+            ? "border-b border-border/40 bg-background/80 backdrop-blur-xl py-3"
+            : "bg-transparent border-b border-transparent py-5"
+        }`}
+      >
+        <nav className="mx-auto flex max-w-6xl items-center justify-between px-6">
           <a href="#top" className="font-display text-lg font-extrabold tracking-tight">
             ohjay<span className="text-primary">.</span>media
           </a>
@@ -72,7 +149,7 @@ function Index() {
           </div>
           <a
             href="#contact"
-            className="rounded-full bg-[image:var(--gradient-primary)] px-5 py-2 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-glow)] transition-transform hover:scale-105"
+            className="rounded-full bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground transition-transform hover:scale-105 hover:bg-primary/90"
           >
             Book a shoot
           </a>
@@ -80,27 +157,35 @@ function Index() {
       </header>
 
       {/* Hero */}
-      <section id="top" className="relative px-6 pt-32 pb-20 md:pt-44">
+      <section id="top" className="relative overflow-hidden px-6 pt-28 pb-12 md:pt-36 md:pb-16">
+        {/* Background Image */}
         <div
-          className="animate-pulse-glow pointer-events-none absolute -top-32 -left-32 size-[34rem] rounded-full bg-primary/25 blur-[140px]"
+          className="absolute inset-0 z-0 bg-cover bg-no-repeat"
+          style={{ backgroundImage: `url(${heroBg})`, backgroundPosition: "center 20%" }}
+        />
+        {/* Dark overlay */}
+        <div className="absolute inset-0 z-10 bg-black/85" />
+
+        <div
+          className="animate-pulse-glow pointer-events-none absolute -top-32 -left-32 size-[34rem] rounded-full bg-primary/20 blur-[140px] z-20"
           aria-hidden
         />
-        <div className="mx-auto grid max-w-6xl items-center gap-14 md:grid-cols-[1.1fr_0.9fr]">
-          <div className="animate-fade-up">
+        <div className="relative z-20 mx-auto max-w-4xl text-center flex flex-col items-center">
+          <div className="animate-fade-up flex flex-col items-center">
             <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-xs tracking-[0.28em] text-muted-foreground uppercase">
               <span className="size-1.5 rounded-full bg-primary" /> Videographer · Presenter
             </p>
             <h1 className="font-display text-5xl leading-[0.95] font-extrabold sm:text-6xl md:text-7xl">
-              Stories told <span className="text-gradient">in motion</span>, framed in pink.
+              Stories told <span className="text-gradient">in motion</span>, defined by style.
             </h1>
-            <p className="mt-6 max-w-lg text-lg text-muted-foreground">
+            <p className="mt-6 max-w-xl text-lg text-muted-foreground">
               I'm Ohjay — I shoot, direct and present. From brand films to live hosting, every frame
               is built to make people feel something.
             </p>
-            <div className="mt-9 flex flex-wrap gap-4">
+            <div className="mt-9 flex flex-wrap gap-4 justify-center">
               <a
                 href="#work"
-                className="inline-flex items-center gap-2 rounded-full bg-[image:var(--gradient-primary)] px-7 py-3 font-semibold text-primary-foreground shadow-[var(--shadow-glow)] transition-transform hover:scale-105"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 font-semibold text-primary-foreground transition-transform hover:scale-105 hover:bg-primary/90"
               >
                 View the reel <ArrowUpRight className="size-4" />
               </a>
@@ -111,34 +196,18 @@ function Index() {
                 Work with me
               </a>
             </div>
-            <dl className="mt-12 flex gap-10">
+            <dl className="mt-12 flex gap-10 justify-center">
               {[
                 ["120+", "Projects shot"],
                 ["8 yrs", "On set & on air"],
                 ["40+", "Brands hosted"],
               ].map(([n, l]) => (
-                <div key={l}>
+                <div key={l} className="text-center">
                   <dt className="font-display text-3xl font-bold text-primary">{n}</dt>
                   <dd className="text-xs tracking-widest text-muted-foreground uppercase">{l}</dd>
                 </div>
               ))}
             </dl>
-          </div>
-
-          <div className="animate-fade-up relative [animation-delay:150ms]">
-            <div className="relative overflow-hidden rounded-[2rem] border border-border shadow-[var(--shadow-card)]">
-              <img
-                src={heroPortrait}
-                alt="Ohjay, videographer and presenter, holding a cinema camera"
-                width={1280}
-                height={1600}
-                className="h-full w-full object-cover"
-              />
-              <div
-                className="absolute inset-0 bg-[image:var(--gradient-veil)] opacity-70"
-                aria-hidden
-              />
-            </div>
           </div>
         </div>
       </section>
@@ -155,15 +224,46 @@ function Index() {
               <p className="text-xs tracking-[0.3em] text-primary uppercase">Selected work</p>
               <h2 className="font-display mt-3 text-4xl font-bold md:text-5xl">The portfolio</h2>
             </div>
-            <p className="max-w-sm text-sm text-muted-foreground">
-              Each slot is a ready video placeholder — drop in your uploads and they play right
-              here.
-            </p>
+            <div className="flex items-center gap-6">
+              <p className="hidden max-w-sm text-sm text-muted-foreground sm:block">
+                Each slot is a ready video placeholder — drop in your uploads and they play right
+                here.
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => scroll("left")}
+                  className="flex size-11 items-center justify-center rounded-full border border-border bg-card transition-colors hover:border-primary hover:text-primary cursor-pointer"
+                  aria-label="Scroll left"
+                >
+                  <ChevronLeft className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scroll("right")}
+                  className="flex size-11 items-center justify-center rounded-full border border-border bg-card transition-colors hover:border-primary hover:text-primary cursor-pointer"
+                  aria-label="Scroll right"
+                >
+                  <ChevronRight className="size-5" />
+                </button>
+              </div>
+            </div>
           </div>
-          <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-            {work.map((item, i) => (
-              <VideoCard key={item.title} item={item} index={i} />
-            ))}
+          <div className="relative overflow-hidden -mx-6 px-6" ref={emblaRef}>
+            <div className="flex gap-6 cursor-grab active:cursor-grabbing">
+              {work.map((item, i) => (
+                <VideoCard key={item.title} item={item} index={i} onSelect={() => setActiveReelIndex(i)} />
+              ))}
+            </div>
+          </div>
+          <div className="mt-8 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setActiveReelIndex(0)}
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 font-semibold text-primary-foreground transition-transform hover:scale-105 hover:bg-primary/90 cursor-pointer"
+            >
+              <Play className="size-4 fill-current" /> Play Reel
+            </button>
           </div>
         </div>
       </section>
@@ -238,7 +338,7 @@ function Index() {
             </p>
             <a
               href="mailto:hello@ohjaymedia.com"
-              className="mt-9 inline-flex items-center gap-2 rounded-full bg-[image:var(--gradient-primary)] px-8 py-3.5 font-semibold text-primary-foreground shadow-[var(--shadow-glow)] transition-transform hover:scale-105"
+              className="mt-9 inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3.5 font-semibold text-primary-foreground transition-transform hover:scale-105 hover:bg-primary/90"
             >
               <Mail className="size-4" /> hello@ohjaymedia.com
             </a>
@@ -262,6 +362,14 @@ function Index() {
           <p className="text-xs text-muted-foreground">© 2026 Ohjay Media. All rights reserved.</p>
         </div>
       </footer>
+
+      {activeReelIndex !== null && (
+        <ReelsModal
+          items={work}
+          startIndex={activeReelIndex}
+          onClose={() => setActiveReelIndex(null)}
+        />
+      )}
     </div>
   );
 }

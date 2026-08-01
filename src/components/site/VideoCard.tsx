@@ -15,10 +15,11 @@ export function VideoCard({ item, index = 0 }: { item: VideoItem; index?: number
 
   return (
     <article
-      className="group animate-fade-up relative overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)]"
+      className="group animate-fade-up relative overflow-hidden rounded-2xl border border-border bg-card"
       style={{ animationDelay: `${index * 90}ms` }}
     >
       <div className="relative aspect-video overflow-hidden bg-secondary">
+
         {item.src ? (
           playing ? (
             <video

@@ -48,7 +48,7 @@ export function VideoCard({ item, index = 0 }: { item: VideoItem; index?: number
             </button>
           )
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_50%_120%,color-mix(in_oklab,var(--primary)_35%,transparent),transparent_70%)]">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-secondary">
             <Film className="size-7 text-primary" strokeWidth={1.5} />
             <p className="text-xs tracking-[0.3em] text-muted-foreground uppercase">
               Video placeholder
@@ -73,7 +73,7 @@ export function VideoCard({ item, index = 0 }: { item: VideoItem; index?: number
 
 function PlayBadge() {
   return (
-    <span className="absolute top-1/2 left-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[image:var(--gradient-primary)] text-primary-foreground opacity-0 shadow-[var(--shadow-glow)] transition-all duration-500 group-hover:scale-110 group-hover:opacity-100">
+    <span className="absolute top-1/2 left-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[image:var(--gradient-primary)] text-primary-foreground opacity-0 transition-all duration-500 group-hover:scale-110 group-hover:opacity-100">
       <Play className="size-5 fill-current" />
     </span>
   );

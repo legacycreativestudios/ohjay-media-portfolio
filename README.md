@@ -1,6 +1,6 @@
 # Ohjay Media Portfolio
 
-i need to create a portfolio website for a lady Videographer and presenter, brand name is ohjay media and brand color is pink, so we looking at something with a dark and pink theme with nice typos and animations and video placeholders for portfolio upload
+Ohjay Media Portfolio Website
 
 
 ## Development

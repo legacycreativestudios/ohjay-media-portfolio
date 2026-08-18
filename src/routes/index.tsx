@@ -12,16 +12,16 @@ import { Marquee } from "@/components/site/Marquee";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Ohjay Media — Videographer & Presenter" },
+      { title: "Ohjay Media — Creative Videographer" },
       {
         name: "description",
         content:
-          "Ohjay Media is a videographer and presenter crafting cinematic brand films, events and on-screen hosting.",
+          "Ohjay Media is the creative studio of Favour Emmanuel, crafting cinematic brand films, commercials, and visual stories.",
       },
-      { property: "og:title", content: "Ohjay Media — Videographer & Presenter" },
+      { property: "og:title", content: "Ohjay Media — Creative Videographer" },
       {
         property: "og:description",
-        content: "Cinematic brand films, event coverage and on-screen hosting by Ohjay Media.",
+        content: "Cinematic brand films, commercials, and visual storytelling by Favour Emmanuel.",
       },
     ],
   }),
@@ -45,7 +45,7 @@ const work: VideoItem[] = [
   },
   {
     title: "The Ohjay Show — Ep. 12",
-    category: "Presenting",
+    category: "TV/Radio Anchor",
     year: "2025",
     src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
     poster: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=600&q=80"
@@ -81,7 +81,7 @@ const services = [
   },
   {
     icon: Mic,
-    title: "Presenting & Hosting",
+    title: "Radio/TV Anchor & Voice Over Artist",
     copy: "On-camera hosting for shows, red carpets, panels and branded content with warmth and control.",
   },
   {
@@ -145,14 +145,13 @@ function Index() {
         <div className="relative z-20 mx-auto max-w-4xl text-center flex flex-col items-center">
           <div className="animate-fade-up flex flex-col items-center">
             <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-xs tracking-[0.28em] text-muted-foreground uppercase">
-              <span className="size-1.5 rounded-full bg-primary" /> Videographer · Presenter
+              <span className="size-1.5 rounded-full bg-primary" /> Creative Videographer
             </p>
             <h1 className="font-display text-5xl leading-[0.95] font-extrabold sm:text-6xl md:text-7xl">
               Stories told <span className="text-gradient">in motion</span>, defined by style.
             </h1>
             <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-              I'm Ohjay — I shoot, direct and present. From brand films to live hosting, every frame
-              is built to make people feel something.
+              My name is Favour Emmanuel — I shoot, direct and create. From brand films to commercial storytelling, every frame is built to make people feel something.
             </p>
             <div className="mt-9 flex flex-wrap gap-4 justify-center">
               <a
@@ -168,24 +167,12 @@ function Index() {
                 Work with me
               </a>
             </div>
-            <dl className="mt-12 flex gap-10 justify-center">
-              {[
-                ["120+", "Projects shot"],
-                ["8 yrs", "On set & on air"],
-                ["40+", "Brands hosted"],
-              ].map(([n, l]) => (
-                <div key={l} className="text-center">
-                  <dt className="font-display text-3xl font-bold text-primary">{n}</dt>
-                  <dd className="text-xs tracking-widest text-muted-foreground uppercase">{l}</dd>
-                </div>
-              ))}
-            </dl>
           </div>
         </div>
       </section>
 
       <Marquee
-        items={["Brand Films", "Event Coverage", "Presenting", "Music Videos", "Documentary"]}
+        items={["Brand Films", "Event Coverage", "TV/Radio Anchor", "Voiceover Artiste", "Music Videos", "Documentary"]}
       />
 
       {/* Work */}
@@ -272,16 +259,16 @@ function Index() {
           </div>
           <div className="space-y-5 text-muted-foreground">
             <p>
-              Ohjay Media is the studio of a videographer and presenter who believes a good film
-              starts with a good conversation. I plan the story, shoot it, cut it, and when the
-              brief calls for it, I host it too.
+              Ohjay Media is the creative studio of Favour Emmanuel, who believes a great story
+              starts with intention and genuine connection. I plan the narrative, direct the vision,
+              and craft every cut to make an impact.
             </p>
             <p>
               The result is work that feels alive: bold colour, honest faces, and pacing that keeps
               people watching to the last frame.
             </p>
             <div className="flex flex-wrap gap-3 pt-3">
-              {["Sony FX Cinema", "Adobe Premiere", "DaVinci Resolve", "Live Hosting"].map((t) => (
+              {["Sony FX Cinema", "Adobe Premiere", "DaVinci Resolve", "TV/Radio Anchor", "Voiceover Artiste"].map((t) => (
                 <span
                   key={t}
                   className="rounded-full border border-border px-4 py-1.5 text-xs tracking-wide text-foreground"

@@ -1,0 +1,63 @@
+# ==============================================================================
+# Ohjay Media Portfolio - Nginx Production Configuration Sample
+# ==============================================================================
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ohjaymedia.com www.ohjaymedia.com;
+
+    # Document Root (points to deployed dist/ folder)
+    root /var/www/ohjaymedia;
+    index index.html index.php;
+
+    # Client body limit for 4K/1080p video reel uploads
+    client_max_body_size 500M;
+
+    # Security Headers
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # 1. Direct Static Assets with Cache
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, no-transform, immutable";
+        try_files $uri =404;
+    }
+
+    # 2. Uploaded Media Storage
+    location /storage/ {
+        expires 30d;
+        add_header Cache-Control "public";
+        try_files $uri =404;
+    }
+
+    # 3. Video Streaming Optimization (Disable FastCGI/Proxy Buffering for instant byte-range seeks)
+    location ~ ^/api/stream\.php {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock; # Adjust PHP version as needed
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_buffering off;
+        fastcgi_read_timeout 600s;
+    }
+
+    # 4. PHP Scripts (API & Admin)
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock; # Adjust PHP-FPM socket path
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param HTTP_PROXY "";
+        fastcgi_index index.php;
+    }
+
+    # 5. Admin portal shorthand URL (/admin or /admin/)
+    location /admin {
+        try_files $uri $uri/ /admin/index.php?$args;
+    }
+
+    # 6. SPA Fallback for TanStack Router (Routes like /about rewrite to index.html)
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

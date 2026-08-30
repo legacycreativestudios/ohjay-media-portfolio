@@ -1,0 +1,102 @@
+# ==============================================================================
+# Ohjay Media Portfolio - Apache / cPanel / LiteSpeed Configuration
+# ==============================================================================
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # 1. Force HTTPS (optional, uncomment in production if SSL is installed)
+    # RewriteCond %{HTTPS} !=on
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # 2. Allow direct access to existing files, directories, and symlinks
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # 3. Direct API and Admin routing
+    RewriteRule ^api/(.*)$ api/$1 [L,QSA]
+    RewriteRule ^admin/?$ admin/index.php [L,QSA]
+
+    # 4. SPA Client Routing: Forward all other requests to index.html
+    RewriteRule ^ index.html [L]
+</IfModule>
+
+# ==============================================================================
+# Video Streaming & Partial Content (HTTP 206)
+# ==============================================================================
+<IfModule mod_headers.c>
+    # Enable Byte-Range Requests for video streaming
+    Header set Accept-Ranges bytes
+    
+    # Security Headers
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Block direct browser access to data JSON files
+<FilesMatch "\.(json)$">
+    <If "%{REQUEST_URI} =~ m#^/data/#">
+        Require all denied
+    </If>
+</FilesMatch>
+
+# ==============================================================================
+# Browser Caching
+# ==============================================================================
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresDefault "access plus 1 month"
+
+    # Static assets (JS/CSS/Fonts)
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+
+    # Media
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType video/mp4 "access plus 1 month"
+    ExpiresByType video/webm "access plus 1 month"
+
+    # JSON API (Short/No cache)
+    ExpiresByType application/json "access plus 0 seconds"
+</IfModule>
+
+# ==============================================================================
+# Gzip / Deflate Compression
+# ==============================================================================
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE text/javascript
+    AddOutputFilterByType DEFLATE application/xml
+    AddOutputFilterByType DEFLATE application/xhtml+xml
+    AddOutputFilterByType DEFLATE application/rss+xml
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+    AddOutputFilterByType DEFLATE application/json
+    AddOutputFilterByType DEFLATE image/svg+xml
+    AddOutputFilterByType DEFLATE font/opentype
+    AddOutputFilterByType DEFLATE font/ttf
+    AddOutputFilterByType DEFLATE font/eot
+    AddOutputFilterByType DEFLATE font/woff
+    AddOutputFilterByType DEFLATE font/woff2
+</IfModule>
+
+# ==============================================================================
+# PHP Upload Limits (If supported by host)
+# ==============================================================================
+<IfModule mod_php.c>
+    php_value upload_max_filesize 500M
+    php_value post_max_size 510M
+    php_value memory_limit 256M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+</IfModule>

@@ -3,10 +3,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Video, Radio, Mic, Film, Sparkles, Mail, Instagram, Youtube, ArrowUpRight, Award, CheckCircle2, HeartHandshake, Play, Pause } from "lucide-react";
 import { Header } from "@/components/site/Header";
 
-const img8270 = "/IMG_8270.JPG";
-const img8272 = "/IMG_8272.JPG";
-const img8273 = "/IMG_8273.JPG";
-const img8274 = "/IMG_8274.JPG";
+const img8270 = "/IMG_8270.webp";
+const img8272 = "/IMG_8272.webp";
+const img8273 = "/IMG_8273.webp";
+const img8274 = "/IMG_8274.webp";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -197,31 +197,29 @@ function AboutPage() {
         </div>
       )}
 
-      {/* CTA Footer */}
-      <section className="px-6 py-20">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-border bg-card p-10 text-center md:p-16">
-          <div className="relative z-10 max-w-2xl mx-auto">
-            <h2 className="font-display text-3xl md:text-5xl font-bold">
-              Ready to create work that <span className="text-gradient">moves people</span>?
-            </h2>
-            <p className="mt-4 text-muted-foreground text-lg">
-              Let's talk about your next video production, event anchor project, or voiceover request.
-            </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-4">
-              <a
-                href="mailto:hello@ohjaymedia.com"
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3.5 font-semibold text-primary-foreground transition-transform hover:scale-105"
-              >
-                <Mail className="size-4" /> Start a Conversation
-              </a>
-              <Link
-                to="/"
-                hash="work"
-                className="inline-flex items-center gap-2 rounded-full border border-border px-8 py-3.5 font-semibold transition-colors hover:border-primary hover:text-primary"
-              >
-                Explore Portfolio <ArrowUpRight className="size-4" />
-              </Link>
-            </div>
+      {/* CTA Section */}
+      <section className="px-6 py-20 border-t border-border/40">
+        <div className="relative mx-auto max-w-4xl text-center">
+          <h2 className="font-display text-3xl md:text-5xl font-extrabold tracking-tight">
+            Ready to create work that <span className="text-primary">moves people</span>?
+          </h2>
+          <p className="mt-4 text-muted-foreground text-base max-w-xl mx-auto">
+            Let's talk about your next video production, event anchor project, or voiceover request.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
+            <a
+              href="mailto:ohjaymedia@gmail.com"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3.5 font-semibold text-primary-foreground transition-transform hover:scale-105 hover:bg-primary/90"
+            >
+              <Mail className="size-4" /> Start a Conversation
+            </a>
+            <Link
+              to="/"
+              hash="work"
+              className="inline-flex items-center gap-2 rounded-full border border-border px-8 py-3.5 font-semibold transition-colors hover:border-primary hover:text-primary"
+            >
+              Explore Portfolio <ArrowUpRight className="size-4" />
+            </Link>
           </div>
         </div>
       </section>
@@ -232,12 +230,15 @@ function AboutPage() {
           <Link to="/" className="flex items-center gap-2">
             <img src="/logo.png" alt="Ohjay Media" className="h-7 w-auto object-contain" />
           </Link>
-          <div className="flex gap-5 text-muted-foreground">
+          <div className="flex items-center gap-5 text-muted-foreground">
             <a href="#top" aria-label="Instagram" className="transition-colors hover:text-primary">
               <Instagram className="size-5" />
             </a>
             <a href="#top" aria-label="YouTube" className="transition-colors hover:text-primary">
               <Youtube className="size-5" />
+            </a>
+            <a href="/admin" className="text-xs hover:text-primary transition-colors border-l border-border/50 pl-5">
+              Studio CMS
             </a>
           </div>
           <p className="text-xs text-muted-foreground">© 2026 Ohjay Media. All rights reserved.</p>

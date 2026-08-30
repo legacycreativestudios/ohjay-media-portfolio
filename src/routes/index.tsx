@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, Camera, Mic, Sparkles, Instagram, Mail, Youtube, ChevronLeft, ChevronRight, Play } from "lucide-react";
+import { ArrowUpRight, Camera, Mic, Sparkles, Instagram, Mail, Youtube, ChevronLeft, ChevronRight, Play, Send, CheckCircle2, Loader2 } from "lucide-react";
 
-import heroBg from "@/assets/hero-bg.jpg";
+import heroBg from "@/assets/hero-bg.webp";
 import { Header } from "@/components/site/Header";
 import { VideoCard, type VideoItem } from "@/components/site/VideoCard";
 import { ReelsModal } from "@/components/site/ReelsModal";
 import { Marquee } from "@/components/site/Marquee";
+import { fetchReels, DEFAULT_REELS, submitContactInquiry } from "@/lib/api";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -27,51 +28,6 @@ export const Route = createFileRoute("/")({
   }),
   component: Index,
 });
-
-const work: VideoItem[] = [
-  {
-    title: "Neon Nights Campaign",
-    category: "Brand Film",
-    year: "2026",
-    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-    poster: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    title: "Lagos Fashion Week",
-    category: "Event Coverage",
-    year: "2025",
-    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-    poster: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    title: "The Ohjay Show — Ep. 12",
-    category: "TV/Radio Anchor",
-    year: "2025",
-    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-    poster: "https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    title: "Bloom Skincare",
-    category: "Product Commercial",
-    year: "2025",
-    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
-    poster: "https://images.unsplash.com/photo-1512290923902-8a9f81dc236c?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    title: "Sound Sessions Live",
-    category: "Music Video",
-    year: "2024",
-    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
-    poster: "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=600&q=80"
-  },
-  {
-    title: "Founders Series",
-    category: "Documentary",
-    year: "2024",
-    src: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4",
-    poster: "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?auto=format&fit=crop&w=600&q=80"
-  },
-];
 
 const services = [
   {
@@ -93,12 +49,52 @@ const services = [
 
 function Index() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [work, setWork] = useState<VideoItem[]>(DEFAULT_REELS);
+  const [isLoadingReels, setIsLoadingReels] = useState(true);
   const [activeReelIndex, setActiveReelIndex] = useState<number | null>(null);
+
+  // Contact Form State
+  const [contactName, setContactName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactService, setContactService] = useState("Brand Film");
+  const [contactMessage, setContactMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: "start",
-    loop: false,
+    loop: true,
     dragFree: true,
   });
+
+  // Auto-scroll homepage reels carousel
+  useEffect(() => {
+    if (!emblaApi) return;
+    const interval = setInterval(() => {
+      emblaApi.scrollNext();
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [emblaApi]);
+
+  // Load dynamic reels from backend
+  useEffect(() => {
+    let isMounted = true;
+    fetchReels()
+      .then((items) => {
+        if (isMounted && items && items.length > 0) {
+          setWork(items);
+        }
+      })
+      .catch((err) => console.log("Reels API sync:", err))
+      .finally(() => {
+        if (isMounted) setIsLoadingReels(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const scroll = useCallback(
     (direction: "left" | "right") => {
@@ -123,6 +119,31 @@ function Index() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!contactName || !contactEmail || !contactMessage) return;
+
+    setIsSubmitting(true);
+    setSubmitStatus(null);
+
+    const res = await submitContactInquiry({
+      name: contactName,
+      email: contactEmail,
+      service: contactService,
+      message: contactMessage,
+    });
+
+    setIsSubmitting(false);
+    if (res.success) {
+      setSubmitStatus({ type: "success", text: res.message });
+      setContactName("");
+      setContactEmail("");
+      setContactMessage("");
+    } else {
+      setSubmitStatus({ type: "error", text: res.message });
+    }
+  };
 
   return (
     <div className="min-h-screen overflow-x-hidden">
@@ -175,7 +196,7 @@ function Index() {
         items={["Brand Films", "Event Coverage", "TV/Radio Anchor", "Voiceover Artiste", "Music Videos", "Documentary"]}
       />
 
-      {/* Work */}
+      {/* Work Section */}
       <section id="work" className="px-6 py-24">
         <div className="mx-auto max-w-6xl">
           <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
@@ -185,8 +206,7 @@ function Index() {
             </div>
             <div className="flex items-center gap-6">
               <p className="hidden max-w-sm text-sm text-muted-foreground sm:block">
-                Each slot is a ready video placeholder — drop in your uploads and they play right
-                here.
+                Tap any card to launch the seamless full-screen Reels player.
               </p>
               <div className="flex gap-2">
                 <button
@@ -208,26 +228,33 @@ function Index() {
               </div>
             </div>
           </div>
+
           <div className="relative overflow-hidden -mx-6 px-6" ref={emblaRef}>
             <div className="flex gap-6 cursor-grab active:cursor-grabbing">
               {work.map((item, i) => (
-                <VideoCard key={item.title} item={item} index={i} onSelect={() => setActiveReelIndex(i)} />
+                <VideoCard
+                  key={item.title + i}
+                  item={item}
+                  index={i}
+                  onSelect={() => setActiveReelIndex(i)}
+                />
               ))}
             </div>
           </div>
+
           <div className="mt-8 flex justify-center">
             <button
               type="button"
               onClick={() => setActiveReelIndex(0)}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 font-semibold text-primary-foreground transition-transform hover:scale-105 hover:bg-primary/90 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 font-semibold text-primary-foreground transition-transform hover:scale-105 hover:bg-primary/90 cursor-pointer shadow-lg"
             >
-              <Play className="size-4 fill-current" /> Play Reel
+              <Play className="size-4 fill-current" /> Play Full Reels
             </button>
           </div>
         </div>
       </section>
 
-      {/* Services */}
+      {/* Services Section */}
       <section id="services" className="border-y border-border bg-card/40 px-6 py-24">
         <div className="mx-auto max-w-6xl">
           <p className="text-xs tracking-[0.3em] text-primary uppercase">What I do</p>
@@ -248,7 +275,7 @@ function Index() {
         </div>
       </section>
 
-      {/* About */}
+      {/* About Section */}
       <section id="about" className="px-6 py-24">
         <div className="mx-auto grid max-w-6xl gap-14 md:grid-cols-2">
           <div>
@@ -281,26 +308,131 @@ function Index() {
         </div>
       </section>
 
-      {/* Contact */}
-      <section id="contact" className="px-6 pb-24">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] border border-border bg-card p-12 text-center md:p-20">
-          <div
-            className="animate-pulse-glow pointer-events-none absolute -bottom-40 left-1/2 size-[30rem] -translate-x-1/2 rounded-full bg-primary/30 blur-[130px]"
-            aria-hidden
-          />
-          <div className="relative">
-            <h2 className="font-display text-4xl font-bold md:text-6xl">
-              Let's make something <span className="text-gradient">unforgettable</span>
-            </h2>
-            <p className="mx-auto mt-5 max-w-md text-muted-foreground">
-              Available for brand films, events, commercials and hosting worldwide.
-            </p>
-            <a
-              href="mailto:hello@ohjaymedia.com"
-              className="mt-9 inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3.5 font-semibold text-primary-foreground transition-transform hover:scale-105 hover:bg-primary/90"
-            >
-              <Mail className="size-4" /> hello@ohjaymedia.com
-            </a>
+      {/* Contact Section - De-carded & Clean */}
+      <section id="contact" className="px-6 pb-28 pt-8 border-t border-border/40">
+        <div className="relative mx-auto max-w-6xl">
+          <div className="grid gap-12 lg:grid-cols-2 items-start">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 border border-primary/20 px-3.5 py-1 text-xs font-semibold text-primary uppercase tracking-wider mb-4">
+                Get In Touch
+              </span>
+              <h2 className="font-display text-4xl font-extrabold md:text-5xl tracking-tight">
+                Let's make something <span className="text-primary">unforgettable</span>
+              </h2>
+              <p className="mt-4 max-w-md text-muted-foreground leading-relaxed">
+                Available for brand films, commercials, music videos, event coverage, and hosting worldwide. Send a message or email directly.
+              </p>
+              <div className="mt-8 flex flex-col gap-4">
+                <a
+                  href="mailto:ohjaymedia@gmail.com"
+                  className="inline-flex items-center gap-3 text-foreground hover:text-primary transition-colors text-base font-medium"
+                >
+                  <span className="flex size-10 items-center justify-center rounded-full bg-primary/15 text-primary">
+                    <Mail className="size-4" />
+                  </span>
+                  ohjaymedia@gmail.com
+                </a>
+              </div>
+            </div>
+
+            {/* Interactive Inquiry Form - Decarded */}
+            <div className="w-full">
+              {submitStatus?.type === "success" ? (
+                <div className="flex flex-col items-center justify-center text-center py-10 space-y-4">
+                  <div className="flex size-16 items-center justify-center rounded-full bg-primary/20 text-primary">
+                    <CheckCircle2 className="size-8" />
+                  </div>
+                  <h3 className="text-xl font-bold">Message Received</h3>
+                  <p className="text-sm text-muted-foreground max-w-xs">{submitStatus.text}</p>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitStatus(null)}
+                    className="mt-4 rounded-full bg-primary px-6 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 cursor-pointer"
+                  >
+                    Send Another Inquiry
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleContactSubmit} className="space-y-4">
+                  {submitStatus?.type === "error" && (
+                    <div className="rounded-lg bg-destructive/15 border border-destructive/30 p-3 text-xs text-destructive">
+                      {submitStatus.text}
+                    </div>
+                  )}
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                      Your Name *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={contactName}
+                      onChange={(e) => setContactName(e.target.value)}
+                      placeholder="e.g. Alex Johnson"
+                      className="w-full rounded-xl border border-border/70 bg-card/50 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:bg-card focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                      Email Address *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={contactEmail}
+                      onChange={(e) => setContactEmail(e.target.value)}
+                      placeholder="alex@company.com"
+                      className="w-full rounded-xl border border-border/70 bg-card/50 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:bg-card focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                      Service of Interest
+                    </label>
+                    <select
+                      value={contactService}
+                      onChange={(e) => setContactService(e.target.value)}
+                      className="w-full rounded-xl border border-border/70 bg-card px-4 py-2.5 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary transition-all"
+                    >
+                      <option value="Brand Film">Brand Film</option>
+                      <option value="Commercial">Product Commercial</option>
+                      <option value="Event Coverage">Event Coverage</option>
+                      <option value="Music Video">Music Video</option>
+                      <option value="TV/Radio Anchor">TV/Radio Anchor & Voiceover</option>
+                      <option value="Creative Direction">Creative Direction</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
+                      Project Details / Message *
+                    </label>
+                    <textarea
+                      required
+                      rows={3}
+                      value={contactMessage}
+                      onChange={(e) => setContactMessage(e.target.value)}
+                      placeholder="Tell me about your timeline, vision, and deliverables..."
+                      className="w-full rounded-xl border border-border/70 bg-card/50 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:border-primary focus:bg-card focus:outline-none focus:ring-1 focus:ring-primary transition-all resize-none"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition-transform hover:scale-[1.02] hover:bg-primary/90 disabled:opacity-50 cursor-pointer"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="size-4 animate-spin" /> Sending...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="size-4" /> Send Project Inquiry
+                      </>
+                    )}
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -310,12 +442,15 @@ function Index() {
           <a href="#top" className="flex items-center gap-2">
             <img src="/logo.png" alt="Ohjay Media" className="h-7 w-auto object-contain" />
           </a>
-          <div className="flex gap-5 text-muted-foreground">
+          <div className="flex items-center gap-5 text-muted-foreground">
             <a href="#top" aria-label="Instagram" className="transition-colors hover:text-primary">
               <Instagram className="size-5" />
             </a>
             <a href="#top" aria-label="YouTube" className="transition-colors hover:text-primary">
               <Youtube className="size-5" />
+            </a>
+            <a href="/admin" className="text-xs hover:text-primary transition-colors border-l border-border/50 pl-5">
+              Studio CMS
             </a>
           </div>
           <p className="text-xs text-muted-foreground">© 2026 Ohjay Media. All rights reserved.</p>

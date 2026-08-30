@@ -27,6 +27,8 @@ dist-ssr
 .DS_Store
 *.suo
 *.ntvs*
-*.njsproj
-*.sln
-*.sw?
+# Build & deployment archives
+*.zip
+ohjay_media_cpanel.zip
+cpanel_build/
+storage/videos/test_sample.mp4

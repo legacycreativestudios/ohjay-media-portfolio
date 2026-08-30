@@ -9,6 +9,7 @@ interface HeaderProps {
 export function Header({ currentPath }: HeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
   const location = useLocation();
 
   useEffect(() => {
@@ -17,6 +18,20 @@ export function Header({ currentPath }: HeaderProps) {
     };
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Check if admin is currently authenticated
+  useEffect(() => {
+    fetch("/api/auth.php?action=check")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && data.authenticated) {
+          setIsAdminLoggedIn(true);
+        }
+      })
+      .catch(() => {
+        // Not logged in or offline
+      });
   }, []);
 
   // Close mobile menu on route or hash change
@@ -65,8 +80,20 @@ export function Header({ currentPath }: HeaderProps) {
 
         {/* Right CTA & Mobile Toggle */}
         <div className="flex items-center gap-3">
+          {/* Admin Dashboard shortcut when logged in */}
+          {isAdminLoggedIn && (
+            <a
+              href="/admin"
+              className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/15 px-3.5 py-1.5 text-xs font-bold text-primary hover:bg-primary hover:text-white transition-all shadow-xs"
+              title="Return to Studio CMS Dashboard"
+            >
+              <span className="size-1.5 rounded-full bg-primary animate-pulse" />
+              Studio CMS
+            </a>
+          )}
+
           <a
-            href={isAboutPage ? "mailto:hello@ohjaymedia.com" : "#contact"}
+            href={isAboutPage ? "mailto:ohjaymedia@gmail.com" : "#contact"}
             className="rounded-full bg-primary px-4 py-2 text-xs md:text-sm font-semibold text-primary-foreground transition-transform hover:scale-105 hover:bg-primary/90"
           >
             {isAboutPage ? "Get in touch" : "Book a shoot"}
@@ -107,12 +134,22 @@ export function Header({ currentPath }: HeaderProps) {
             <Link
               to="/about"
               onClick={() => setMobileMenuOpen(false)}
-              className={`py-2 transition-colors ${
+              className={`py-2 transition-colors border-b border-border/30 ${
                 isAboutPage ? "text-primary font-semibold" : "text-foreground/90 hover:text-primary"
               }`}
             >
               About
             </Link>
+
+            {isAdminLoggedIn && (
+              <a
+                href="/admin"
+                className="py-2 text-primary font-bold inline-flex items-center gap-2"
+              >
+                <span className="size-2 rounded-full bg-primary" />
+                Studio CMS Dashboard
+              </a>
+            )}
           </div>
         </div>
       )}

@@ -4,9 +4,12 @@
   "sideEffects": false,
   "type": "module",
   "scripts": {
-    "dev": "vite dev",
+    "dev": "concurrently -k -n \"PHP,VITE\" -c \"magenta,cyan\" \"php -S 127.0.0.1:8000\" \"vite dev\"",
+    "dev:vite": "vite dev",
+    "php:serve": "php -S 127.0.0.1:8000",
     "build": "vite build",
     "build:dev": "vite build --mode development",
+    "package:cpanel": "node scripts/package_cpanel.cjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write ."
@@ -70,6 +73,7 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.2.0",
+    "concurrently": "^10.0.5",
     "eslint": "^9.32.0",
     "eslint-config-prettier": "^10.1.1",
     "eslint-plugin-prettier": "^5.2.6",

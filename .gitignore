@@ -31,4 +31,5 @@ dist-ssr
 *.zip
 ohjay_media_cpanel.zip
 cpanel_build/
+cpanel_update_build/
 storage/videos/test_sample.mp4

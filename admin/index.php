@@ -549,37 +549,104 @@ function editReel(id) {
   openReelModal(reel);
 }
 
-// Open Reel Modal (Add / Edit)
-function openReelModal(reel = null) {
-  const modal = document.getElementById('reelModal');
-  const alertBox = document.getElementById('reelModalAlert');
-  alertBox.style.display = 'none';
+// Reset Reel Modal & Upload Fields
+function resetReelModal() {
+  const form = document.getElementById('reelForm');
+  if (form) form.reset();
 
-  document.getElementById('reelId').value = reel ? reel.id : '';
-  document.getElementById('reelTitleInput').value = reel ? reel.title : '';
-  document.getElementById('reelCategoryInput').value = reel ? reel.category : 'Brand Film';
-  document.getElementById('reelYearInput').value = reel ? reel.year : new Date().getFullYear();
-  document.getElementById('reelSrcInput').value = reel ? (reel.src || '') : '';
-  document.getElementById('reelPosterInput').value = reel ? (reel.poster || '') : '';
-  document.getElementById('reelVideoFile').value = reel ? (reel.videoFile || '') : '';
-  document.getElementById('reelPosterFile').value = reel ? (reel.posterFile || '') : '';
-  document.getElementById('autoPosterStatus').style.display = 'none';
+  document.getElementById('reelId').value = '';
+  document.getElementById('reelTitleInput').value = '';
+  document.getElementById('reelCategoryInput').value = 'Brand Film';
+  document.getElementById('reelYearInput').value = new Date().getFullYear();
+  document.getElementById('reelSrcInput').value = '';
+  document.getElementById('reelPosterInput').value = '';
+  document.getElementById('reelVideoFile').value = '';
+  document.getElementById('reelPosterFile').value = '';
 
-  document.getElementById('modalTitle').innerText = reel ? 'Edit Reel' : 'Add New Reel';
+  const videoFileInput = document.getElementById('videoFileInput');
+  if (videoFileInput) videoFileInput.value = '';
+  const posterFileInput = document.getElementById('posterFileInput');
+  if (posterFileInput) posterFileInput.value = '';
 
-  // Video preview
+  const videoProgress = document.getElementById('videoProgress');
+  const videoProgressFill = document.getElementById('videoProgressFill');
+  if (videoProgress) videoProgress.style.display = 'none';
+  if (videoProgressFill) videoProgressFill.style.width = '0%';
+
+  const posterProgress = document.getElementById('posterProgress');
+  const posterProgressFill = document.getElementById('posterProgressFill');
+  if (posterProgress) posterProgress.style.display = 'none';
+  if (posterProgressFill) posterProgressFill.style.width = '0%';
+
+  const videoDropText = document.getElementById('videoDropText');
+  if (videoDropText) videoDropText.innerHTML = '<strong>Click to select</strong> or drag & drop video file';
+
+  const posterDropText = document.getElementById('posterDropText');
+  if (posterDropText) posterDropText.innerHTML = '<strong>Auto-generated from video</strong> or click to replace with custom image';
+
+  const autoPosterStatus = document.getElementById('autoPosterStatus');
+  if (autoPosterStatus) {
+    autoPosterStatus.style.display = 'none';
+    autoPosterStatus.innerText = '✓ Auto-grabbed from video';
+  }
+
   const previewBox = document.getElementById('modalVideoPreviewBox');
   const videoPlayer = document.getElementById('modalVideoPlayer');
   const captureBtn = document.getElementById('captureFrameBtn');
-
-  if (reel && (reel.src || reel.videoFile)) {
-    videoPlayer.src = reel.src || `/api/stream.php?video=${reel.videoFile}`;
-    previewBox.style.display = 'block';
-    captureBtn.style.display = 'flex';
-  } else {
+  if (videoPlayer) {
+    videoPlayer.pause();
     videoPlayer.src = '';
-    previewBox.style.display = 'none';
-    captureBtn.style.display = 'none';
+  }
+  if (previewBox) previewBox.style.display = 'none';
+  if (captureBtn) captureBtn.style.display = 'none';
+
+  const alertBox = document.getElementById('reelModalAlert');
+  if (alertBox) {
+    alertBox.style.display = 'none';
+    alertBox.innerText = '';
+  }
+
+  const saveBtn = document.getElementById('saveReelBtn');
+  if (saveBtn) {
+    saveBtn.disabled = false;
+    saveBtn.innerText = 'Save Reel';
+  }
+}
+
+// Open Reel Modal (Add / Edit)
+function openReelModal(reel = null) {
+  const modal = document.getElementById('reelModal');
+  
+  // Cleanly reset all fields, dropzones, and previews
+  resetReelModal();
+
+  if (reel) {
+    document.getElementById('modalTitle').innerText = 'Edit Reel';
+    document.getElementById('reelId').value = reel.id || '';
+    document.getElementById('reelTitleInput').value = reel.title || '';
+    document.getElementById('reelCategoryInput').value = reel.category || 'Brand Film';
+    document.getElementById('reelYearInput').value = reel.year || new Date().getFullYear();
+    document.getElementById('reelSrcInput').value = reel.src || '';
+    document.getElementById('reelPosterInput').value = reel.poster || '';
+    document.getElementById('reelVideoFile').value = reel.videoFile || '';
+    document.getElementById('reelPosterFile').value = reel.posterFile || '';
+
+    if (reel.videoFile) {
+      document.getElementById('videoDropText').innerHTML = `Current video: <strong>${escapeHtml(reel.videoFile)}</strong> (click or drop to replace)`;
+    }
+    if (reel.posterFile) {
+      document.getElementById('posterDropText').innerHTML = `Current poster: <strong>${escapeHtml(reel.posterFile)}</strong> (click or drop to replace)`;
+    }
+
+    // Video preview
+    if (reel.src || reel.videoFile) {
+      const videoPlayer = document.getElementById('modalVideoPlayer');
+      videoPlayer.src = reel.src || `/api/stream.php?video=${encodeURIComponent(reel.videoFile)}`;
+      document.getElementById('modalVideoPreviewBox').style.display = 'block';
+      document.getElementById('captureFrameBtn').style.display = 'flex';
+    }
+  } else {
+    document.getElementById('modalTitle').innerText = 'Add New Reel';
   }
 
   modal.classList.add('open');
@@ -587,9 +654,7 @@ function openReelModal(reel = null) {
 
 function closeReelModal() {
   const modal = document.getElementById('reelModal');
-  const videoPlayer = document.getElementById('modalVideoPlayer');
-  videoPlayer.pause();
-  videoPlayer.src = '';
+  resetReelModal();
   modal.classList.remove('open');
 }
 
@@ -791,14 +856,29 @@ function uploadFile(file, type, onSuccess = null) {
         }
       }
     } else {
-      alert('Upload failed: ' + xhr.responseText);
-      dropText.innerHTML = `❌ Upload failed. Please try again.`;
+      let errorMsg = 'Upload failed.';
+      try {
+        const res = JSON.parse(xhr.responseText);
+        if (res.error) errorMsg = res.error;
+      } catch (e) {
+        if (xhr.status === 403) {
+          errorMsg = 'Upload blocked by server (403 Forbidden). Check server upload limits or ModSecurity.';
+        } else if (xhr.status === 413) {
+          errorMsg = 'File exceeds maximum upload size allowed by the server (413 Payload Too Large).';
+        } else {
+          errorMsg = `Server error (${xhr.status}). Please try again.`;
+        }
+      }
+      alert('Upload failed: ' + errorMsg);
+      dropText.innerHTML = `❌ Upload failed: ${escapeHtml(errorMsg)}`;
+      progressBox.style.display = 'none';
     }
   };
 
   xhr.onerror = () => {
     alert('Network error during upload.');
     dropText.innerHTML = `❌ Upload error.`;
+    progressBox.style.display = 'none';
   };
 
   xhr.send(formData);

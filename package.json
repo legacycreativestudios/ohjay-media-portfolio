@@ -10,6 +10,7 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "package:cpanel": "node scripts/package_cpanel.cjs",
+    "package:update": "node scripts/package_update.cjs",
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write ."

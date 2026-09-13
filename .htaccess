@@ -93,6 +93,9 @@
 # ==============================================================================
 # PHP Upload Limits (If supported by host)
 # ==============================================================================
+# Allow large uploads in Apache / LiteSpeed (removes request body cap)
+LimitRequestBody 0
+
 <IfModule mod_php.c>
     php_value upload_max_filesize 500M
     php_value post_max_size 510M
